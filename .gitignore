@@ -1,0 +1,57 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.tsbuildinfo
+
+# Large AI/ML Datasets & Model Weights (never commit to Git)
+model-training/datasets/raw/
+model-training/datasets/processed/
+model-training/checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.gguf
+*.onnx
+*.h5
+*.parquet
+*.jsonl
+
+# Local Storage / Logs / IDE
+logs/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+tmp/
