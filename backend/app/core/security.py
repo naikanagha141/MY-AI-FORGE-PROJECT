@@ -11,21 +11,9 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
 from app.core.config import get_settings
+from app.core.permissions import PermissionAction
 
 _password_hasher = PasswordHasher()
-
-
-class PermissionAction(StrEnum):
-    """Eight core RBAC permission primitives defined in Phase 1 Functional Spec."""
-
-    VIEW = "view"
-    CREATE = "create"
-    EDIT = "edit"
-    SUBMIT_REVIEW = "submit_review"
-    APPROVE = "approve"
-    REJECT = "reject"
-    EXECUTE_SENSITIVE = "execute_sensitive"
-    MANAGE_ACCESS = "manage_access"
 
 
 def hash_password(plain_password: str) -> str:
