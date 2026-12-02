@@ -1,14 +1,14 @@
-"""Health and dependency readiness endpoints (PostgreSQL + Redis)."""
+"""Health and dependency readiness endpoints (PostgreSQL + Local Storage + Worker)."""
 
 from __future__ import annotations
-
-import asyncio
 
 from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
 
+from app.core.config import get_settings
 from app.core.database import db_manager
-from app.core.redis import redis_manager
+from app.core.job_queue import outbox_worker
+from app.core.storage import LocalFileStorage
 from app.schemas.system import LivenessResponse, ReadinessResponse
 
 router = APIRouter(prefix="/health", tags=["health"])
@@ -26,17 +26,18 @@ async def liveness() -> LivenessResponse:
     responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ReadinessResponse}},
 )
 async def readiness() -> JSONResponse:
-    """Readiness probe verifying PostgreSQL (SELECT 1) and Redis (PING) connectivity."""
-    pg_status, redis_status = await asyncio.gather(
-        db_manager.ping(),
-        redis_manager.ping(),
-    )
-    all_up = pg_status.get("status") == "up" and redis_status.get("status") == "up"
+    """Readiness probe verifying PostgreSQL (SELECT 1), local atomic storage, and outbox worker."""
+    pg_status = await db_manager.ping()
+    storage_status = LocalFileStorage(get_settings().local_storage_root).check_writable()
+    worker_status = {"status": "up" if outbox_worker.is_running else "stopped"}
+
+    all_up = pg_status.get("status") == "up" and storage_status.get("status") == "up"
     body = ReadinessResponse(
         status="ready" if all_up else "degraded",
         dependencies={
             "postgres": pg_status,
-            "redis": redis_status,
+            "local_storage": storage_status,
+            "outbox_worker": worker_status,
         },
     )
     return JSONResponse(

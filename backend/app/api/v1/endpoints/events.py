@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db_session
 from app.core.deps import CurrentUserContext, get_current_user
-from app.core.redis import redis_manager
+from app.core.event_bus import event_bus
 from app.models.governance import Notification
 
 router = APIRouter(tags=["events"])
@@ -68,26 +68,17 @@ async def mark_notification_read(
 
 @router.get("/events/stream")
 async def sse_event_stream(user: CurrentUserContext = Depends(get_current_user)) -> StreamingResponse:
-    """Real-time Server-Sent Events stream backed by Redis Pub/Sub for TanStack Query invalidation."""
-    channel_name = f"aiforge:events:{user.organization_id}"
+    """Real-time Server-Sent Events stream backed by in-process asyncio OrgEventBus."""
+    org_key = str(user.organization_id)
 
     async def event_generator() -> AsyncIterator[str]:
-        yield f"event: connected\ndata: {json.dumps({'org_id': str(user.organization_id)})}\n\n"
-        try:
-            pubsub = redis_manager.client.pubsub()
-            await pubsub.subscribe(channel_name)
-            try:
-                while True:
-                    message = await pubsub.get_message(ignore_subscribe_messages=True, timeout=15.0)
-                    if message and message.get("data"):
-                        yield f"event: invalidation\ndata: {message['data']}\n\n"
-                    else:
-                        yield ": keepalive\n\n"
-                    await asyncio.sleep(0.2)
-            finally:
-                await pubsub.unsubscribe(channel_name)
-                await pubsub.aclose()
-        except Exception:  # noqa: BLE001
-            yield f"event: degraded\ndata: {json.dumps({'reason': 'redis_unavailable'})}\n\n"
+        yield f"event: connected\ndata: {json.dumps({'org_id': org_key})}\n\n"
+        async with event_bus.subscribe(org_key) as queue:
+            while True:
+                try:
+                    msg = await asyncio.wait_for(queue.get(), timeout=15.0)
+                    yield f"event: invalidation\ndata: {msg}\n\n"
+                except TimeoutError:
+                    yield ": keepalive\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")

@@ -1,4 +1,4 @@
-"""FastAPI application entry point with lifespan resource management and middleware."""
+"""FastAPI application entry point with lifespan DB pool and native outbox worker."""
 
 from __future__ import annotations
 
@@ -15,24 +15,24 @@ from app.api.v1.router import api_v1_router
 from app.core.concurrency import ConflictError
 from app.core.config import get_settings
 from app.core.database import db_manager
+from app.core.job_queue import outbox_worker
 from app.core.logging import configure_logging, request_id_ctx
-from app.core.redis import redis_manager
 
 logger = logging.getLogger("aiforge.api")
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """Initialize and cleanly dispose PostgreSQL and Redis connection pools."""
+    """Initialize and cleanly dispose PostgreSQL pool and in-process SKIP LOCKED outbox worker."""
     settings = get_settings()
     configure_logging(debug=settings.app_debug)
     db_manager.init()
-    redis_manager.init()
+    outbox_worker.start()
     logger.info("AI-FORGE backend started (env=%s)", settings.app_env)
     try:
         yield
     finally:
-        await redis_manager.close()
+        await outbox_worker.stop()
         await db_manager.dispose()
         logger.info("AI-FORGE backend stopped cleanly")
 

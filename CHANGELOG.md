@@ -4,12 +4,16 @@ All notable changes to AI-FORGE are documented in this file.
 
 ## [Unreleased]
 
-### Phase 2–8 Platform Implementation (Codebase Complete — Pending Local Dependency & Container Verification)
-- **Database & Migrations:** Added full relational + `pgvector` ORM models (`planning.py`, `governance.py`, `extended.py`) and Alembic migrations (`0002_complete_sdlc_platform`, `0003_engineering_and_models`).
-- **Auth, RBAC & Multi-Tenant APIs:** Implemented Argon2id + JWT auth (`/auth/register`, `/login`, `/refresh`, `/me`), 14-role × 8-permission RBAC policy (`rbac.py`) with `APPROVED` baseline protection, Organization Dashboard KPIs, Project Creation + Bookstore Reference Seed, and SSE event stream (`/events/stream`).
-- **Adaptive SDLC & Governance:** Implemented all 7 methodology templates (`templates.py`), automatic prerequisite-checked Phase Handoff (`engine.py`, `readiness.py`), Kanban OCC updates, Shared Artifact Versioning, Unified Diff, and `SELECT ... FOR UPDATE` Approval Decisions (`governance.py`).
-- **AI, RAG, ML & Impact Intelligence:** Implemented `ModelRouter` (OpenAI, Ollama, Custom SDLC LLM), 9 specialist agents (`registry.py`), approval-routed Orchestrator (`orchestrator.py`), permission-filtered RAG (`chunker.py`, `pipeline.py`), Scikit-learn Effort/Risk/Defect pipelines (`ml/pipelines.py`), and BFS Change Impact Intelligence (`impact_graph.py`, `impact.py`).
-- **GitHub, QA, Security, DevOps & Frontend:** Implemented HMAC-SHA256 GitHub webhook verifier, QA/Security/Release/Analytics endpoints, LoRA preprocessing & training scaffolding (`model-training/`), production Docker Compose (`docker-compose.prod.yml`), and Next.js App Router frontend (`frontend/src/app/`) covering Global Level A and Project Level B workspaces + Playwright E2E spec.
+### Architecture Optimization — Native Windows 11 Stack (Docker & Cloud Moved to Future Prospects)
+- Removed Dockerfiles, Docker Compose, Redis, and MinIO dependencies from active runtime paths; documented Docker & Cloud deployment under `docs/product/FUTURE_PROSPECTS.md`.
+- Replaced Redis distributed locks with PostgreSQL transaction-scoped advisory locks (`app/core/locks.py`).
+- Replaced Redis + Taskiq broker with an in-process `asyncio` worker using PostgreSQL `FOR UPDATE SKIP LOCKED` (`app/core/job_queue.py`).
+- Replaced Redis Pub/Sub with an in-process bounded `asyncio.Queue` `OrgEventBus` for SSE invalidations (`app/core/event_bus.py`).
+- Replaced MinIO/S3 with atomic local filesystem storage (`app/core/storage.py`) using temp-file `fsync` + `os.replace` and path-traversal validation.
+- Updated `backend/app/api/v1/endpoints/health.py`, `system.py`, `events.py`, `config.py`, `main.py`, `.env.example`, `.github/workflows/ci.yml`, and `infrastructure/deployment/backup-postgres.ps1`.
+
+### Phase 2–8 Platform Implementation
+- Implemented complete SQLAlchemy models & Alembic migrations (`0001`–`0003`), Auth/RBAC, 7 adaptive methodologies, Phase Handoff, Approval Center, 9 specialist agents, Model Router, RAG, Scikit-learn ML pipelines, Change Impact graph, GitHub webhook verification, and Next.js frontend.
 
 ### Phase 1 — Product, Requirements, Architecture & Wireframes
-- Initialized repository, Phase 1 specifications, ER diagrams, API contracts, wireframes, and backend connectivity skeleton.
+- Initialized repository, Phase 1 specifications, ER diagrams, API contracts, and 26+ UI wireframes.

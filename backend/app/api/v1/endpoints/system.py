@@ -18,13 +18,15 @@ async def system_info() -> SystemInfoResponse:
         app_name=settings.app_name,
         environment=settings.app_env,
         api_version="v1",
-        architecture="modular-monolith",
+        architecture="native-windows-modular-monolith",
         concurrency_controls=[
             "postgresql-optimistic-locking-version",
             "postgresql-select-for-update",
-            "transactional-outbox",
-            "redis-lua-distributed-locks",
+            "postgresql-skip-locked-outbox-queue",
+            "postgresql-advisory-xact-locks",
             "per-request-async-session",
+            "atomic-local-file-storage",
+            "in-process-asyncio-sse-eventbus",
         ],
         modules=[
             "core",

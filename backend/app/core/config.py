@@ -62,11 +62,7 @@ class Settings(BaseModel):
     db_max_overflow: int = 20
     db_echo: bool = False
 
-    redis_url: str = "redis://localhost:6379/0"
-
-    s3_endpoint_url: str = "http://localhost:9000"
-    s3_bucket_artifacts: str = "aiforge-artifacts"
-    s3_bucket_models: str = "aiforge-models"
+    local_storage_root: str = "./storage"
 
     openai_default_model: str = "gpt-4o-mini"
     ollama_base_url: str = "http://localhost:11434"
@@ -96,10 +92,7 @@ class Settings(BaseModel):
             db_pool_size=int(os.getenv("DB_POOL_SIZE", "10")),
             db_max_overflow=int(os.getenv("DB_MAX_OVERFLOW", "20")),
             db_echo=os.getenv("DB_ECHO", "false").lower() in {"1", "true", "yes"},
-            redis_url=os.getenv("REDIS_URL", "redis://localhost:6379/0"),
-            s3_endpoint_url=os.getenv("S3_ENDPOINT_URL", "http://localhost:9000"),
-            s3_bucket_artifacts=os.getenv("S3_BUCKET_ARTIFACTS", "aiforge-artifacts"),
-            s3_bucket_models=os.getenv("S3_BUCKET_MODELS", "aiforge-models"),
+            local_storage_root=os.getenv("LOCAL_STORAGE_ROOT", "./storage"),
             openai_default_model=os.getenv("OPENAI_DEFAULT_MODEL", "gpt-4o-mini"),
             ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             ollama_default_model=os.getenv("OLLAMA_DEFAULT_MODEL", "qwen2.5-coder:7b"),
